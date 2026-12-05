@@ -12,9 +12,6 @@ from model.language_model import LiteraryTransformer
 from training.sft_dataset import SFTDataset
 
 
-# ==========================================
-# SFT CONFIG
-# ==========================================
 
 class SFTConfig:
     dataset_dir = "data/processed/sft"
@@ -41,9 +38,6 @@ class SFTConfig:
     num_workers = 0
 
 
-# ==========================================
-# OPTIMIZER
-# ==========================================
 
 def get_optimizer(model):
     decay = []
@@ -68,9 +62,6 @@ def get_optimizer(model):
     )
 
 
-# ==========================================
-# LEARNING RATE
-# ==========================================
 
 def get_sft_lr(step):
     if step < SFTConfig.warmup_steps:
@@ -97,9 +88,6 @@ def get_sft_lr(step):
     )
 
 
-# ==========================================
-# MASKED LOSS
-# ==========================================
 
 def calculate_masked_loss(model, x, y, mask):
     logits, _ = model(x)
@@ -119,9 +107,6 @@ def calculate_masked_loss(model, x, y, mask):
     return loss
 
 
-# ==========================================
-# EVALUATION
-# ==========================================
 
 @torch.no_grad()
 def evaluate(model, loader, device, use_bf16):
@@ -158,9 +143,6 @@ def evaluate(model, loader, device, use_bf16):
     return total_loss / max(total_tokens, 1)
 
 
-# ==========================================
-# CHECKPOINT
-# ==========================================
 
 def save_checkpoint(
     path,
@@ -183,10 +165,6 @@ def save_checkpoint(
     torch.save(checkpoint, temp_path)
     os.replace(temp_path, path)
 
-
-# ==========================================
-# MAIN
-# ==========================================
 
 def main():
     config = SFTConfig()
@@ -211,10 +189,6 @@ def main():
     print("Learning rate:", config.learning_rate)
     print("Batch size:", config.batch_size)
     print("Gradient accumulation:", config.gradient_accumulation_steps)
-
-    # --------------------------------------
-    # DATASETS
-    # --------------------------------------
 
     train_dataset = SFTDataset(
         config.dataset_dir,
@@ -246,9 +220,7 @@ def main():
     print("Training examples:", len(train_dataset))
     print("Validation examples:", len(val_dataset))
 
-    # --------------------------------------
-    # MODEL
-    # --------------------------------------
+
 
     model = LiteraryTransformer(model_config).to(device)
 
@@ -268,9 +240,6 @@ def main():
 
     optimizer = get_optimizer(model)
 
-    # --------------------------------------
-    # INITIAL VALIDATION
-    # --------------------------------------
 
     os.makedirs(config.checkpoint_dir, exist_ok=True)
 
@@ -305,9 +274,6 @@ def main():
         best_val_loss,
     )
 
-    # --------------------------------------
-    # TRAINING
-    # --------------------------------------
 
     optimizer.zero_grad(set_to_none=True)
 
@@ -370,9 +336,6 @@ def main():
         optimizer.step()
         optimizer.zero_grad(set_to_none=True)
 
-        # ----------------------------------
-        # LOGGING
-        # ----------------------------------
 
         if current_step == 1 or current_step % 10 == 0:
             elapsed = time.time() - start_time
@@ -385,9 +348,7 @@ def main():
                 f"Time: {elapsed:.1f}s"
             )
 
-        # ----------------------------------
-        # VALIDATION
-        # ----------------------------------
+
 
         if (
             current_step % config.eval_interval == 0
@@ -418,9 +379,6 @@ def main():
 
                 print("New best SFT checkpoint saved.")
 
-        # ----------------------------------
-        # SAVE LATEST
-        # ----------------------------------
 
         if (
             current_step % config.save_interval == 0
@@ -435,10 +393,6 @@ def main():
             )
 
             print("Latest SFT checkpoint saved.")
-
-    # --------------------------------------
-    # FINISH
-    # --------------------------------------
 
     elapsed = time.time() - start_time
 
