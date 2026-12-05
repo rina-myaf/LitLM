@@ -6,10 +6,6 @@ from config.model_config import ModelConfig
 from model.language_model import LiteraryTransformer
 
 
-# ==========================================
-# SETTINGS
-# ==========================================
-
 SEED = 42
 MAX_NEW_TOKENS = 250
 TEMPERATURE = 0.8
@@ -41,9 +37,6 @@ PROMPTS = [
 ]
 
 
-# ==========================================
-# GENERATION
-# ==========================================
 
 def set_seed(seed):
     torch.manual_seed(seed)
@@ -130,9 +123,6 @@ def generate(
     return tokenizer.decode(result_ids)
 
 
-# ==========================================
-# LOAD MODEL
-# ==========================================
 
 def load_model(checkpoint_path, device):
     model = LiteraryTransformer(ModelConfig()).to(device)
@@ -150,9 +140,6 @@ def load_model(checkpoint_path, device):
     return model
 
 
-# ==========================================
-# MAIN
-# ==========================================
 
 def main():
     device = torch.device(
@@ -191,8 +178,6 @@ def main():
 
         for name in ("BASE", "SFT"):
 
-            # Одинаковая случайная последовательность
-            # для обеих моделей на каждом запросе.
             set_seed(SEED)
 
             result = generate(
