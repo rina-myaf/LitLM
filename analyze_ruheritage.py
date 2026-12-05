@@ -58,8 +58,6 @@ for file in files:
                     (word_count, author, title, file.name)
                 )
 
-            # Проверяем записи, где автор в поле и в заголовке
-            # явно могут не совпадать.
             if author.lower() not in title.lower():
                 suspicious_records.append(
                     (author, title, file.name)
