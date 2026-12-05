@@ -33,16 +33,13 @@ class LiteraryTransformer(nn.Module):
             bias=False
         )
 
-        # Shared input and output embeddings
         if config.tie_weights:
             self.lm_head.weight = (
                 self.token_embedding.embedding.weight
             )
 
-        # Initialize model weights
         self.apply(self._init_weights)
 
-        # Scale residual projections
         import math
 
         for block in self.blocks:
