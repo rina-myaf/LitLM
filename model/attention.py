@@ -53,10 +53,8 @@ class CausalSelfAttention(nn.Module):
             batch, seq_len, self.n_heads, self.head_dim
         ).transpose(1, 2)
 
-        # Rotary positional embedding
         q, k = self.rope(q, k)
 
-        # Causal scaled dot-product attention
         output = F.scaled_dot_product_attention(
             q,
             k,
