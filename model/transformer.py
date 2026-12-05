@@ -39,12 +39,10 @@ class TransformerBlock(nn.Module):
         self.dropout = nn.Dropout(config.dropout)
 
     def forward(self, x):
-        # Attention + residual connection
         x = x + self.dropout(
             self.attention(self.norm1(x))
         )
 
-        # Feed Forward + residual connection
         x = x + self.dropout(
             self.feed_forward(self.norm2(x))
         )
