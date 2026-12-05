@@ -12,10 +12,8 @@ OUTPUT_DIR = Path("data/processed/ruheritage_audit")
 
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
-# Точные дубликаты будем учитывать только один раз.
 seen_hashes = set()
 
-# Маркеры страниц, которые часто означают справочный мусор.
 EXCLUDE_PATTERNS = [
     r"^см\.\s*также",
     r"энциклопедические статьи",
@@ -24,7 +22,6 @@ EXCLUDE_PATTERNS = [
     r"список произведений",
 ]
 
-# Признаки справочной или библиографической страницы.
 REFERENCE_PATTERNS = [
     r"библиография",
     r"список литературы",
@@ -34,7 +31,6 @@ REFERENCE_PATTERNS = [
     r"примечания\s*$",
 ]
 
-# Признаки публицистики и критики.
 SEPARATE_PATTERNS = [
     r"рецензия",
     r"литературная критика",
@@ -52,7 +48,6 @@ SEPARATE_PATTERNS = [
     r"исторический обзор",
 ]
 
-# Типичные признаки художественного текста.
 FICTION_PATTERNS = [
     r"рассказ",
     r"повесть",
@@ -79,39 +74,29 @@ def classify(title, text, word_count):
     text = clean_preview(text)
     preview = text[:2500].lower()
 
-    # Слишком короткие страницы часто являются заглушками,
-    # но короткие стихи не исключаем автоматически.
     if not text:
         return "exclude", "empty_text"
 
-    # Явные страницы-указатели.
     if any(re.search(p, preview, re.I) for p in EXCLUDE_PATTERNS):
         return "exclude", "reference_page_marker"
 
-    # Страницы с преимущественно библиографическим содержанием.
     if word_count < 100 and any(
         re.search(p, preview, re.I) for p in REFERENCE_PATTERNS
     ):
         return "exclude", "short_reference"
 
-    # По названию выявляем явно справочные материалы.
     if any(re.search(p, title, re.I) for p in REFERENCE_PATTERNS):
         return "separate", "reference_or_criticism"
 
-    # Письма, мемуары и публицистика.
     if any(re.search(p, title, re.I) for p in SEPARATE_PATTERNS):
         return "separate", "letter_memoir_or_publicism"
 
-    # Явные признаки литературного произведения.
     if any(re.search(p, title, re.I) for p in FICTION_PATTERNS):
         return "fiction", "literary_title_marker"
 
-    # Страницы с очень маленьким количеством слов
-    # отправляем на проверку, а не удаляем.
     if word_count < 50:
         return "separate", "very_short_manual_check"
 
-    # Остальные записи пока не классифицируем уверенно.
     return "separate", "uncertain_manual_check"
 
 
